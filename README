@@ -1,0 +1,166 @@
+# Machine Learning - ATU (Autumn 2025)
+
+
+# Grey Seal Project
+
+This project will focus on data pre-processing/processing/cleansing, followed by ML training and
+evaluation.
+
+## Dataset – Background:
+
+The dataset originates from a European-funded project conducted by the MFRC (Marine and
+Freshwater Research Centre) in ATU. The dataset comprises underwater recordings taken by
+devices deployed by the Celtic Voyager Research Vessel in the Malin Sea. You may read further
+details on the data collection process and rationale here: Static Acoustic Monitoring of Harbour
+(Phoca vitulina) and Grey Seals (Halichoerus grypus) in the Malin Sea: A Revolutionary
+Approach in Pinniped Conservation . This MFRC-led conservation project aims to collect data
+on grey seals to learn more about their populations and behaviour. Currently many seal
+(pinniped) populations are declining due to the effects of climate change and noise from
+offshore windfarms and shipping. The MFRC research aims to better understand these effects.
+
+## The Objective
+
+The purpose of this Machine Learning project is to analyse the recorded dataset and investigate
+whether it’s possible to discriminate between the different seal calls.
+It is advised to commence analysis on discriminating the simplest case (e.g. between just 2
+calls – Rupe A and Rupe B or between Rupe B and “no call”) before progressing to further
+analysis. 
+
+The ultimate goal would be to build a detector that can extract seal calls from an audio
+recording but that will not necessarily be the outcome of this project.
+The features provided to a Machine Learning model will be a spectrogram of the calls. For
+consistency, each spectrogram (for each call) should be the same size.
+
+# Seal Vocalization Classification with CNN
+
+This project uses **spectrograms of seal calls** to train a **Convolutional Neural Network (CNN)** to classify different types of calls, such as "Rupe A", "Moan", etc.  
+
+It is a beginner-friendly example of **bioacoustic signal analysis and deep learning**.
+
+---
+
+##  Dataset Creation
+
+- The dataset was **created using a Jupyter Notebook provided by the professor**, which included the annotated audio files.  
+- **Steps followed:**
+
+1. **Audio files** of seal vocalizations were loaded.  
+2. Spectrograms were generated using the `scipy.signal.spectrogram` function.  
+3. **Annotations** provided in `.txt` files were used to extract **sub-spectrograms** corresponding to each call.  
+4. All extracted segments were **resized to a fixed shape** `(42 frequency bins × 64 time bins)` to make them consistent for the CNN.  
+5. A **channel dimension** was added to represent grayscale images.  
+
+- Resulting dataset shapes:  
+  - `X` → 4D array `(num_samples, 42, 64, 1)`  
+  - `y` → 1D array of labels (strings)
+
+---
+
+##  Labels and Train/Test Split
+
+1. Labels were encoded using `LabelEncoder` into integers.  
+2. The dataset was split into **training (80%)** and **test (20%)** sets.  
+
+---
+
+##  CNN Model
+
+A **simple CNN** was used to classify the calls:
+
+- **Architecture:**
+  - `Conv2D` → `MaxPooling2D` → `Flatten` → `Dense` → `Dense(output)`  
+- **Activation:** ReLU for hidden layers, Softmax for output  
+- **Loss:** Sparse categorical crossentropy  
+- **Optimizer:** Adam  
+
+- The model was trained for **20 epochs**, batch size 16.
+
+---
+
+##  Model Evaluation
+
+1. The test set was used to check **accuracy**, confusion matrix, and classification report.  
+2. **Results:**
+   - Test accuracy: 83%  
+   - Some classes with few samples were misclassified due to **class imbalance**.
+
+---
+
+##  Cross-Validation
+
+- To better evaluate performance on a small dataset, **3-fold cross-validation** was used.  
+- **Results:**
+  - Fold 1: 80%  
+  - Fold 2: 80%  
+  - Fold 3: 67%  
+  - **Average CV Accuracy:** 76%  
+
+- Cross-validation gives a more reliable measure than a single train/test split.
+
+---
+
+##  Key Insights
+
+- The CNN works reasonably well for classes with more samples.  
+- Classes with very few samples are harder to predict.  
+- Small dataset and class imbalance affect performance.  
+- **Next steps:**  
+  - Add more annotated data  
+  - Apply data augmentation (shift, stretch, noise)  
+  - Experiment with hyperparameters or transfer learning  
+
+---
+
+##  Requirements
+
+- Python 3.x  
+- TensorFlow / Keras  
+- scikit-learn  
+- NumPy  
+- scikit-image  
+- Matplotlib 
+
+---
+
+##  How to Use
+
+1. Load the audio files and annotation files.  
+2. Run the notebook cells to generate spectrograms and build the dataset.  
+3. Train the CNN using the provided code.  
+4. Evaluate the model on test sets or with cross-validation.  
+5. Optionally, visualize spectrograms and predictions to understand misclassifications.
+
+## Conclusion
+
+In this project, I worked on classifying seal vocalizations using audio recordings and annotations provided by my professor. I learned how to generate spectrograms from audio signals, which transform the sound data into a visual representation of frequency over time. Using these spectrograms, I was able to extract segments corresponding to each annotated call and prepare them as input for a Convolutional Neural Network (CNN). I also learned how to resize and standardize these segments so that they could be consistently processed by the model.
+
+The CNN model was built to classify the different types of seal calls. By training the model on a portion of the data and testing it on unseen samples, I was able to evaluate its performance. I used accuracy, confusion matrices, and classification reports to understand how well the model predicted each class. I also applied cross-validation to get a more reliable estimate of the model’s performance, which helped me see how small datasets and class imbalances affect predictions.
+
+Finally, this project showed me how machine learning can be applied to real-world problems in bioacoustics and conservation.
+
+## Dataset
+
+The dataset used in this project consists of annotated grey seal audio recordings provided during lectures.
+
+Due to GitHub file size limitations, the raw audio files are not included in this repository.
+
+To reproduce the results:
+1. Download the dataset provided by the lecturer
+2. Place it inside the `project/GreySealData/` directory
+3. Run the Jupyter notebooks in order
+
+
+
+##  References 
+
+- **Dataset creation:** Jupyter Notebook provided by the professor, including audio loading and annotation-based sub-spectrogram extraction. The explanation of the dataset can be found in this link [Static Acoustic Monitoring of Harbour (Phoca vitulina) and Grey Seals (Halichoerus grypus) in the Malin Sea: A Revolutionary Approach in Pinniped Conservation](https://www.mdpi.com/2077-1312/12/1/118)
+- **CNN training, evaluation, and cross-validation:** Adapted from the CNN example provided by the professor.  
+- **Cross-validation help:** [Neptune.ai Cross-Validation Guide](https://neptune.ai/blog/cross-validation-in-machine-learning-how-to-do-it-right), [scikit-learn Cross-validation: evaluating estimator performance](https://scikit-learn.org/stable/modules/cross_validation.html) 
+- **Confusion matrix & classification report help:** [GeeksforGeeks tutorial](https://www.geeksforgeeks.org/machine-learning/compute-classification-report-and-confusion-matrix-in-python/)  
+- **Professor class materials/modules** used for understanding dataset handling, CNN architecture, and evaluation process.
+
+### AI Tools & Assistants
+- [ChatGPT](https://chat.openai.com) - OpenAI's conversational AI assistant for natural language processing and code generation
+- [Claude.AI](https://claude.ai) - Anthropic's AI assistant with strong reasoning and document analysis capabilities
+- [DeepSeek](https://deepseek.com) - AI platform with advanced search and language understanding features
+- [Manus.im](https://manus.im) - AI agent platform for task automation and assistance

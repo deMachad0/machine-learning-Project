@@ -1,0 +1,10 @@
+# Ignore datasets and large files
+project/GreySealData/
+*.wav
+*.zip
+*.zip.*
+
+# Optional: Python / Jupyter noise
+__pycache__/
+.ipynb_checkpoints/
+git
